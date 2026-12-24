@@ -1,0 +1,258 @@
+import Foundation
+
+public enum L10n {
+    public static func resolvedLanguage(_ setting: AppLanguage) -> AppLanguage {
+        if setting != .system {
+            return setting
+        }
+        let preferred = Locale.preferredLanguages.first?.lowercased() ?? "en"
+        if preferred.hasPrefix("zh-hans") || preferred.hasPrefix("zh-cn") || preferred.hasPrefix("zh-sg") {
+            return .zhHans
+        }
+        if preferred.hasPrefix("zh-hant") || preferred.hasPrefix("zh-tw") || preferred.hasPrefix("zh-hk") || preferred.hasPrefix("zh-mo") {
+            return .zhHant
+        }
+        if preferred.hasPrefix("ja") {
+            return .ja
+        }
+        return .en
+    }
+
+    public static func tr(_ key: String, _ langSetting: AppLanguage) -> String {
+        let lang = resolvedLanguage(langSetting)
+        switch lang {
+        case .zhHans:
+            return zhHansTable[key] ?? enTable[key] ?? key
+        case .zhHant:
+            return zhHantTable[key] ?? zhHansTable[key] ?? enTable[key] ?? key
+        case .ja:
+            return jaTable[key] ?? enTable[key] ?? key
+        case .en, .system:
+            return enTable[key] ?? key
+        }
+    }
+
+    private static let zhHansTable: [String: String] = [
+        "app.title": "ScrollAxis",
+        "app.subtitle": "系统级触控板与鼠标独立滚轮引擎 · 默认零键鼠钩子零胶囊架构",
+        "tab.devices": "引擎与设备",
+        "tab.bluepill": "模式与权限",
+        "tab.testpad": "实时测试台",
+        "tab.system": "更新与维护",
+        "status.running": "零钩子引擎运行中",
+        "status.runningPro": "双轴钩子运行中",
+        "status.stopped": "后台引擎未启动",
+        "status.waitPerm": "等待系统保护覆盖授权",
+        "status.partialPerm": "仅受限授权（需覆盖系统保护）",
+        "engine.card.title": "核心工作架构选择",
+        "engine.mode.zero": "零钩子触控感应模式（默认推荐 · 零键鼠监听 / 零蓝色胶囊）",
+        "engine.mode.pro": "双轴增强钩子模式（支持侧滚轮倍率放大与 120Hz 平滑 · 需系统权限）",
+        "engine.zero.desc": "不挂载任何 CGEventTap 键鼠事件钩子、不申请辅助功能或输入监控权限，因此 macOS 顶部菜单栏完全不会出现「Accessing Keyboard and Mouse」。当手指接触触控板时毫秒级切换为自然滚动，外接鼠标滚轮始终保持传统方向。",
+        "engine.zero.touchLive": "手指正在触控板滑动 → 当前系统方向：自然滚动",
+        "engine.zero.mouseIdle": "外接鼠标滚轮待命 → 当前系统方向：传统滚轮",
+        "engine.zero.trackpads": "已连接电容触控板数量",
+        "engine.zero.mouseDir": "外接鼠标滚轮方向",
+        "engine.zero.trackpadDir": "MacBook / 妙控触控板方向",
+        "engine.zero.coast": "触控板惯性滑行保持时长（移动外接鼠标光标时立即无缝切回）",
+        "engine.zero.purgePerm": "一键撤销旧版键鼠权限（立即消除残留 Accessing Keyboard and Mouse）",
+        "engine.zero.noPermNeeded": "✓ 当前处于「零钩子触控感应模式」：无需授予任何系统覆盖或输入监控权限，ScrollAxis 不会触发任何键鼠监听提示。",
+        "master.enable": "启用 ScrollAxis 滚轮引擎",
+        "master.login": "开机自动在后台静默启动",
+        "master.menubar": "在菜单栏显示快捷状态图标（默认关闭，仅驻留系统设置）",
+        "master.passthrough": "自动透传第三方鼠标驱动合成事件（防冲突、防二次反转）",
+        "master.language": "界面语言",
+        "lang.system": "跟随系统",
+        "conflict.banner": "检测到同行鼠标驱动正在运行：",
+        "conflict.desc": "ScrollAxis 已开启物理硬件事件源隔离，不会抢占设备锁，也不会二次反转其他软件发出的平滑事件。",
+        "devices.empty": "暂未捕获到滚轮设备。完成权限授权后，滚动一下鼠标主滚轮、拇指侧滚轮或触控板，对应设备卡片将自动出现。",
+        "device.trackpad": "触控板",
+        "device.mouse": "鼠标",
+        "device.app": "应用合成源",
+        "device.other": "其他输入源",
+        "device.link": "多模通道关联（蓝牙 / 2.4G 共用配置）",
+        "device.link.none": "独立配置（不关联其他通道）",
+        "device.linked.badge": "正在复用关联通道配置：",
+        "device.v.title": "主滚轮（上下垂直滚动）",
+        "device.v.mode": "垂直方向",
+        "device.v.speed": "垂直速度倍率",
+        "device.v.smooth": "启用 120Hz 垂直平滑插值（关闭则为零延迟原生直通变换）",
+        "device.v.step": "固定每格行数",
+        "device.h.title": "拇指侧滚轮（左右水平滚动）",
+        "device.h.mode": "侧滚轮方向",
+        "device.h.speed": "侧滚轮灵敏度倍率",
+        "device.h.smooth": "启用 120Hz 侧滚轮平滑惯性（关闭则为零延迟直通放大）",
+        "device.h.shiftsplit": "智能分流 Shift + 主滚轮（按住 Shift 滚主轮时沿用主滚轮方向，不与侧滚轮混淆）",
+        "device.remove": "移除",
+        "mode.unchanged": "保持系统原样（透传）",
+        "mode.natural": "自然滚动（内容随手指移动）",
+        "mode.classic": "传统滚动（滚轮向下页面向下）",
+        "mode.reversed": "强制反转方向",
+        "mode.matchVertical": "跟随主滚轮反转状态",
+        "bluepill.taps.title": "当前系统活跃「键鼠事件钩子」透明审计",
+        "bluepill.taps.empty": "当前未检测到任何活跃的全局 CGEventTap 钩子（零键鼠监听状态）。",
+        "bluepill.taps.scrollOnly": "仅滚轮掩码（零键盘 / 零点击监听）",
+        "bluepill.taps.broad": "包含键盘或鼠标点击/移动掩码",
+        "cert.card.title": "本地持久化代码签名锚点",
+        "cert.anchored": "已锚定本地持久证书",
+        "cert.adhoc": "当前为临时 Ad-hoc 签名",
+        "testpad.title": "双轴实时滚动测试区（在此区域内滑动触控板、滚动鼠标主滚轮或拨动拇指侧滚轮）",
+        "testpad.lastDevice": "当前活跃输入源",
+        "testpad.channel": "识别通道",
+        "testpad.reset": "归零重置",
+        "channel.none": "等待滚动输入…",
+        "channel.verticalWheel": "外接鼠标主滚轮（垂直轴）",
+        "channel.physicalSideWheel": "物理拇指侧滚轮（水平轴）",
+        "channel.shiftMainWheel": "Shift + 主滚轮（智能分流）",
+        "channel.trackpadContinuous": "触控板连续手势",
+        "channel.syntheticPassthrough": "第三方驱动合成事件（安全透传）",
+        "ota.title": "GitHub Releases 在线 OTA 更新",
+        "ota.repo": "更新源仓库（Owner/Repo）",
+        "ota.current": "当前版本",
+        "ota.check": "立即检查更新",
+        "ota.install": "一键下载并热更新（保留配置）",
+        "prefpane.title": "系统设置面板驻留状态",
+        "prefpane.reinstall": "重新同步「系统设置」面板 (.prefPane)",
+        "prefpane.standalone": "打开独立窗口模式",
+        "uninstall.title": "彻底卸载 ScrollAxis",
+        "uninstall.desc": "一键恢复系统自然滚动默认设置、停止后台守护进程、清理授权记录、移除「系统设置」面板与配置目录，并将主程序移至废纸篓。",
+        "uninstall.btn": "彻底卸载 ScrollAxis…",
+        "uninstall.confirm": "确认彻底卸载",
+        "uninstall.cancel": "取消"
+    ]
+
+    private static let zhHantTable: [String: String] = [
+        "app.title": "ScrollAxis",
+        "app.subtitle": "系統級觸控板與滑鼠獨立滾輪引擎 · 預設零鍵鼠掛鉤架構",
+        "tab.devices": "引擎與裝置",
+        "tab.bluepill": "模式與權限",
+        "tab.testpad": "即時測試台",
+        "tab.system": "更新與維護",
+        "status.running": "零掛鉤引擎運作中",
+        "status.runningPro": "雙軸掛鉤運作中",
+        "status.stopped": "背景引擎未啟動",
+        "status.waitPerm": "等待系統保護覆寫授權",
+        "status.partialPerm": "僅受限授權（需覆寫系統保護）",
+        "engine.card.title": "核心運作架構選擇",
+        "engine.mode.zero": "零掛鉤觸控感應模式（預設推薦 · 零鍵鼠監聽 / 零藍色膠囊）",
+        "engine.mode.pro": "雙軸增強掛鉤模式（支援側滾輪倍率與 120Hz 平滑 · 需系統權限）",
+        "master.enable": "啟用 ScrollAxis 滾輪引擎",
+        "master.login": "登入時自動在背景靜默啟動",
+        "master.menubar": "在選單列顯示捷徑圖示（預設關閉）",
+        "master.passthrough": "自動透傳第三方滑鼠驅動合成事件（防衝突）",
+        "master.language": "介面語言",
+        "lang.system": "跟隨系統",
+        "bluepill.taps.title": "目前系統作用中「鍵鼠事件掛鉤」透明稽核",
+        "ota.check": "立即檢查更新",
+        "ota.install": "一鍵下載並熱更新",
+        "uninstall.btn": "徹底解除安裝 ScrollAxis…",
+        "uninstall.confirm": "確認徹底解除安裝",
+        "uninstall.cancel": "取消"
+    ]
+
+    private static let enTable: [String: String] = [
+        "app.title": "ScrollAxis",
+        "app.subtitle": "Native Trackpad & Mouse Scroll Decoupler · Zero-EventTap Architecture by Default",
+        "tab.devices": "Engine & Devices",
+        "tab.bluepill": "Mode & Permissions",
+        "tab.testpad": "Live Scroll Test",
+        "tab.system": "OTA & Maintenance",
+        "status.running": "Zero-Hook Active",
+        "status.runningPro": "Pro Hook Active",
+        "status.stopped": "Daemon Stopped",
+        "status.waitPerm": "Waiting for Protection Override",
+        "status.partialPerm": "Partial Grant (Needs Full Override)",
+        "engine.card.title": "Scroll Engine Architecture",
+        "engine.mode.zero": "Zero-Hook Touch-Sense Mode (Recommended · Zero EventTap / Zero Menu-Bar Notice)",
+        "engine.mode.pro": "Pro Dual-Axis Hook Mode (Thumb Side-Wheel Multiplier & 120Hz Glide · Requires Override)",
+        "engine.zero.desc": "Registers zero CGEventTap hooks and requests zero Accessibility or Input Monitoring permissions—so macOS never lists ScrollAxis under 'Accessing Keyboard and Mouse'. Senses trackpad finger contact to enable Natural Scrolling on touch and reverts to Classic Wheel Scrolling for external mice.",
+        "engine.zero.touchLive": "Trackpad Contact Active → System Direction: Natural Scrolling",
+        "engine.zero.mouseIdle": "External Mouse Ready → System Direction: Classic Wheel",
+        "engine.zero.trackpads": "Detected Capacitive Trackpads",
+        "engine.zero.mouseDir": "External Mouse Wheel Direction",
+        "engine.zero.trackpadDir": "MacBook / Magic Trackpad Direction",
+        "engine.zero.coast": "Trackpad Momentum Hold (Instantly yields on external mouse cursor movement)",
+        "engine.zero.purgePerm": "Revoke Legacy Override Grant (Clears 'Accessed Keyboard and Mouse' Immediately)",
+        "engine.zero.noPermNeeded": "✓ Zero-Hook Touch-Sense Mode is active: zero Accessibility or Input Monitoring permissions are needed, and ScrollAxis holds zero keyboard/mouse hooks.",
+        "master.enable": "Enable ScrollAxis Engine",
+        "master.login": "Start Silently at Login",
+        "master.menubar": "Show Quick Toggle Icon in Menu Bar (Off by default; lives in System Settings)",
+        "master.passthrough": "Auto-Passthrough Third-Party Mouse Driver Events (Zero Driver Conflict)",
+        "master.language": "Interface Language",
+        "lang.system": "Follow System",
+        "conflict.banner": "Coexisting mouse utilities detected:",
+        "conflict.desc": "ScrollAxis isolates hardware HID sender IDs from synthetic app events so it never fights for device locks or double-inverts another driver.",
+        "devices.empty": "No scrolling devices seen yet. Once permission is granted, scroll your main wheel, thumb side wheel, or trackpad and its card will appear automatically.",
+        "device.trackpad": "Trackpad",
+        "device.mouse": "Mouse",
+        "device.app": "Synthetic App Source",
+        "device.other": "Other Source",
+        "device.link": "Multi-Mode Profile Link (Share across Bluetooth & 2.4G)",
+        "device.link.none": "Independent Profile (Not Linked)",
+        "device.linked.badge": "Inheriting settings from linked channel:",
+        "device.v.title": "Main Wheel (Vertical Axis)",
+        "device.v.mode": "Vertical Direction",
+        "device.v.speed": "Vertical Speed Multiplier",
+        "device.v.smooth": "Enable 120Hz Smooth Vertical Glide (Off = zero-latency direct hardware transform)",
+        "device.v.step": "Fixed Lines per Notch",
+        "device.h.title": "Thumb Side Wheel (Horizontal Axis)",
+        "device.h.mode": "Side-Wheel Direction",
+        "device.h.speed": "Side-Wheel Speed Multiplier",
+        "device.h.smooth": "Enable 120Hz Smooth Side-Wheel Glide (Off = zero-latency direct scaling)",
+        "device.h.shiftsplit": "Smart Shift + Main Wheel Split (Follow main wheel direction when holding Shift)",
+        "device.remove": "Remove",
+        "mode.unchanged": "Unchanged (Passthrough)",
+        "mode.natural": "Natural (Content Follows Finger)",
+        "mode.classic": "Classic (Wheel Down Scrolls Down)",
+        "mode.reversed": "Always Reversed",
+        "mode.matchVertical": "Match Main Wheel Reversal",
+        "bluepill.taps.title": "Live System Event-Tap Transparency Audit",
+        "bluepill.taps.empty": "No active global CGEventTaps currently registered.",
+        "bluepill.taps.scrollOnly": "ScrollWheel mask only (zero keyboard / click listening)",
+        "bluepill.taps.broad": "Includes keyboard or mouse button/cursor events",
+        "cert.card.title": "Persistent Local Code-Signing Anchor",
+        "cert.anchored": "Anchored to persistent local certificate",
+        "cert.adhoc": "Ad-hoc signature detected",
+        "testpad.title": "Live Dual-Axis Scroll Visualizer (Glide trackpad, roll main wheel, or flick thumb wheel inside the box)",
+        "testpad.lastDevice": "Active Input Source",
+        "testpad.channel": "Detected Channel",
+        "testpad.reset": "Reset",
+        "channel.none": "Waiting for scroll input…",
+        "channel.verticalWheel": "External Mouse Wheel (Vertical)",
+        "channel.physicalSideWheel": "Physical Thumb Side Wheel (Horizontal)",
+        "channel.shiftMainWheel": "Shift + Main Wheel (Smart Split)",
+        "channel.trackpadContinuous": "Trackpad Continuous Gesture",
+        "channel.syntheticPassthrough": "Third-Party Driver Event (Passthrough)",
+        "ota.title": "GitHub Releases In-App OTA Update",
+        "ota.repo": "GitHub Repository (Owner/Repo)",
+        "ota.current": "Current Version",
+        "ota.check": "Check for Updates",
+        "ota.install": "1-Click Download & Hot-Update",
+        "prefpane.title": "System Settings Preference Pane Status",
+        "prefpane.reinstall": "Sync / Repair System Settings Pane (.prefPane)",
+        "prefpane.standalone": "Open Standalone Window",
+        "uninstall.title": "Clean Uninstall ScrollAxis",
+        "uninstall.desc": "Restores macOS default Natural Scrolling, stops background daemon, clears permission entries, removes ScrollAxis.prefPane and configs, and moves ScrollAxis.app to Trash.",
+        "uninstall.btn": "Uninstall ScrollAxis Completely…",
+        "uninstall.confirm": "Confirm Clean Uninstall",
+        "uninstall.cancel": "Cancel"
+    ]
+
+    private static let jaTable: [String: String] = [
+        "app.title": "ScrollAxis",
+        "app.subtitle": "システム設定統合型トラックパッド・マウス独立スクロールエンジン",
+        "tab.devices": "エンジンとデバイス",
+        "tab.bluepill": "モードと権限",
+        "tab.testpad": "ライブテスト",
+        "tab.system": "OTA 更新と保守",
+        "status.running": "ゼロフック稼働中",
+        "status.runningPro": "Pro フック稼働中",
+        "status.stopped": "エンジン停止中",
+        "status.waitPerm": "システム保護オーバーライド待ち",
+        "master.enable": "ScrollAxis エンジンを有効化",
+        "ota.check": "アップデートを確認",
+        "ota.install": "ワンクリック OTA 更新",
+        "uninstall.btn": "ScrollAxis を完全にアンインストール…",
+        "uninstall.confirm": "完全にアンインストール",
+        "uninstall.cancel": "キャンセル"
+    ]
+}
